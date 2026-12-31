@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مسار | تطبيق المواصلات</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #f59e0b;
+      --danger: #ef4444;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #cbd5e1;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      height: 100vh;
+      max-height: 920px;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    }
+
+    #map {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: #e2e8f0;
+    }
+
+    .leaflet-control-attribution {
+      display: none !important;
+    }
+
+    /* علامة مائية غير معيقة للضغط */
+    .watermark {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .watermark-grid {
+      position: absolute;
+      width: 180%;
+      height: 180%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 48px;
+      transform: rotate(-24deg);
+      opacity: 0.085;
+      align-content: center;
+    }
+
+    .watermark-item {
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .top-bar {
+      position: relative;
+      z-index: 15;
+      padding: 14px 16px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .brand-badge, .gps-btn {
+      pointer-events: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-badge {
+      padding: 0 14px;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--primary);
+    }
+
+    .gps-btn {
+      width: 44px;
+      color: var(--primary);
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    .mode-switch {
+      position: relative;
+      z-index: 15;
+      margin: 4px 16px 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      padding: 5px;
+      border-radius: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 10px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .bottom-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 68px;
+      z-index: 15;
+      background: var(--surface);
+      border-radius: 26px 26px 0 0;
+      padding: 14px 18px 18px;
+      box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.14);
+      max-height: 66vh;
+      overflow-y: auto;
+    }
+
+    .sheet-handle {
+      width: 42px;
+      height: 4px;
+      background: #cbd5e1;
+      border-radius: 99px;
+      margin: 0 auto 12px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .field i {
+      position: absolute;
+      right: 12px;
+      font-size: 0.9rem;
+      color: var(--primary);
+      pointer-events: none;
+    }
+
+    .field.dest i {
+      color: var(--accent);
+    }
+
+    .field input, .field select {
+      width: 100%;
+      height: 44px;
+      padding: 0 34px 0 10px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.86rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .options-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .vehicle-card {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vehicle-card.active {
+      border-color: var(--primary);
+      background: #f0fdfa;
+    }
+
+    .vehicle-card i {
+      font-size: 1.35rem;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .vehicle-card svg.raksha-icon {
+      width: 28px;
+      height: 24px;
+      fill: var(--primary);
+      margin-bottom: 3px;
+    }
+
+    .vehicle-card .name {
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .vehicle-card .price {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .section-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .payment-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .pay-chip {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      padding: 7px 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .pay-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .bank-box {
+      display: none;
+      background: #f0fdfa;
+      border: 1px dashed var(--primary);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+    }
+
+    .bank-box.show { display: block; }
+
+    .bank-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .copy-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .bank-ref-input {
+      width: 100%;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid #99f6e4;
+      padding: 0 10px;
+      font-size: 0.85rem;
+      outline: none;
+      background: #fff;
+    }
+
+    .primary-btn {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .active-trip { display: none; text-align: center; }
+    .active-trip.show { display: block; }
+
+    .driver-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 16px;
+      margin: 10px 0 14px;
+      text-align: right;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ccfbf1;
+      color: var(--primary-dark);
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .cancel-btn {
+      width: 100%;
+      height: 46px;
+      border: 1.5px solid #fecaca;
+      background: #fef2f2;
+      color: var(--danger);
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .sub-page {
+      display: none;
+      position: absolute;
+      inset: 0;
+      bottom: 68px;
+      background: var(--bg);
+      z-index: 20;
+      padding: 18px 16px;
+      overflow-y: auto;
+    }
+
+    .sub-page.active { display: block; }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .page-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .admin-toggle-btn {
+      border: 1.5px solid var(--primary);
+      background: #f0fdfa;
+      color: var(--primary-dark);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .admin-toggle-btn.unlocked {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .admin-banner {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .admin-banner.unlocked {
+      background: #ccfbf1;
+      color: var(--primary-dark);
+      border-color: #99f6e4;
+    }
+
+    .add-driver-box {
+      background: var(--surface);
+      border: 1.5px solid var(--primary);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .add-driver-box.show { display: block; }
+
+    .history-card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .driver-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-action-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .icon-action-btn.delete {
+      background: #fef2f2;
+      color: var(--danger);
+    }
+
+    .bottom-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 68px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-item i { font-size: 1.15rem; }
+    .nav-item.active { color: var(--primary); }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .reason-btn {
+      width: 100%;
+      padding: 10px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .reason-btn.selected {
+      border-color: var(--danger);
+      background: #fef2f2;
+      color: var(--danger);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <div id="map"></div>
+
+    <!-- علامة مائية متكررة -->
+    <div class="watermark" aria-hidden="true">
+      <div class="watermark-grid" id="watermarkGrid"></div>
+    </div>
+
+    <div class="top-bar">
+      <div class="brand-badge">
+        <i class="fa-solid fa-route"></i>
+        <span>مسار</span>
+      </div>
+      <button class="gps-btn" id="gpsBtn" title="تحديد موقعي الحالي">
+        <i class="fa-solid fa-location-crosshairs"></i>
+      </button>
+    </div>
+
+    <div class="mode-switch">
+      <button class="mode-btn active" data-mode="city">
+        <i class="fa-solid fa-car-side"></i> داخل الولاية
+      </button>
+      <button class="mode-btn" data-mode="intercity">
+        <i class="fa-solid fa-bus"></i> بين الولايات
+      </button>
+    </div>
+
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+
+      <div id="bookingForm">
+        <div class="input-group" id="cityFields">
+          <div class="two-col">
+            <div class="field">
+              <i class="fa-solid fa-map"></i>
+              <select id="cityStateSelect"></select>
+            </div>
+            <div class="field dest">
+              <i class="fa-solid fa-city"></i>
+              <select id="cityTownSelect"></select>
+            </div>
+          </div>
+          <div class="field">
+            <i class="fa-solid fa-circle-dot"></i>
+            <input type="text" id="pickupInput" placeholder="موقع الانطلاق" value="وسط السوق" />
+          </div>
+          <div class="field dest">
+            <i class="fa-solid fa-location-dot"></i>
+            <input type="text" id="destInput" placeholder="إلى أين تريد الذهاب؟" value="الحي الرئيسي" />
+          </div>
+        </div>
+
+        <div class="input-group" id="intercityFields" style="display:none;">
+          <div class="field">
+            <i class="fa-solid fa-circle-dot"></i>
+            <select id="fromStateSelect"></select>
+          </div>
+          <div class="field dest">
+            <i class="fa-solid fa-map-location-dot"></i>
+            <select id="toStateSelect"></select>
+          </div>
+        </div>
+
+        <div class="options-row" id="vehicleOptions"></div>
+
+        <span class="section-label">طريقة الدفع</span>
+        <div class="payment-row">
+          <button type="button" class="pay-chip active" data-pay="cash">كاش</button>
+          <button type="button" class="pay-chip" data-pay="bankak">بنكك</button>
+          <button type="button" class="pay-chip" data-pay="fawry">فوري</button>
+          <button type="button" class="pay-chip" data-pay="ocash">أوكاش</button>
+        </div>
+
+        <div class="bank-box" id="bankBox">
+          <div class="bank-top">
+            <div>
+              <strong id="bankNameLabel">بنكك (بنك الخرطوم)</strong><br />
+              <span>رقم الحساب: <b id="bankAccountNo">2458910</b></span>
+            </div>
+            <button type="button" class="copy-btn" id="copyAccBtn">نسخ</button>
+          </div>
+          <input type="text" class="bank-ref-input" id="bankRefInput" placeholder="أدخل رقم العملية بعد التحويل" />
+        </div>
+
+        <button class="primary-btn" id="confirmRideBtn">
+          <span>تأكيد الطلب</span>
+          <span id="totalPriceLabel">· 2,500 ج.س</span>
+        </button>
+      </div>
+
+      <div class="active-trip" id="activeTripView">
+        <span class="status-pill">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          الكابتن في طريقه إليك (4 دقائق)
+        </span>
+        <div class="driver-card">
+          <div>
+            <h4 id="activeRouteText">الخرطوم ← بحري</h4>
+            <span id="activePayText">الدفع: كاش · 3,500 ج.س</span>
+          </div>
+          <div style="text-align:left; font-size:0.82rem; font-weight:700; color:var(--primary);">
+            أحمد محمد<br />
+            <span style="color:var(--muted);">★ 4.9</span>
+          </div>
+        </div>
+        <button class="cancel-btn" id="openCancelModalBtn">
+          <i class="fa-solid fa-xmark"></i> إلغاء الرحلة (كنسلة)
+        </button>
+      </div>
+    </div>
+
+    <div class="sub-page" id="tripsPage">
+      <div class="page-header">
+        <h2 class="page-title">رحلاتي السابقة</h2>
+      </div>
+      <div class="history-card">
+        <div>
+          <strong>الخرطوم ← أم درمان</strong><br />
+          <span style="font-size:0.8rem; color:var(--muted);">أمس · بنكك</span>
+        </div>
+        <strong style="color:var(--primary);">4,000 ج.س</strong>
+      </div>
+    </div>
+
+    <div class="sub-page" id="driversPage">
+      <div class="page-header">
+        <h2 class="page-title">سجل السائقين والسيارات</h2>
+        <button class="admin-toggle-btn" id="adminToggleBtn">
+          <i class="fa-solid fa-lock"></i>
+          <span id="adminBtnLabel">دخول المدير</span>
+        </button>
+      </div>
+
+      <div class="admin-banner" id="adminBanner">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span id="adminBannerText">السجل للقراءة فقط — الإضافة والحذف للشخص الرئيسي فقط</span>
+      </div>
+
+      <div class="add-driver-box" id="addDriverBox">
+        <strong style="display:block; margin-bottom:8px; color:var(--primary-dark); font-size:0.9rem;">
+          إضافة سائق / سيارة جديدة
+        </strong>
+        <div class="input-group" style="margin-bottom:8px;">
+          <div class="field">
+            <i class="fa-solid fa-user"></i>
+            <input type="text" id="drvName" placeholder="اسم السائق الرباعي" />
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <i class="fa-solid fa-phone"></i>
+              <input type="tel" id="drvPhone" placeholder="رقم الهاتف" />
+            </div>
+            <div class="field">
+              <i class="fa-solid fa-hashtag"></i>
+              <input type="text" id="drvPlate" placeholder="رقم اللوحة" />
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <i class="fa-solid fa-car"></i>
+              <select id="drvType">
+                <option value="ركشة">ركشة</option>
+                <option value="أمجاد / سيارة">أمجاد / سيارة</option>
+                <option value="مكيفة">مكيفة</option>
+                <option value="بص سفري">بص سفري</option>
+                <option value="حافلة">حافلة</option>
+                <option value="ملاكي VIP">ملاكي VIP</option>
+              </select>
+            </div>
+            <div class="field">
+              <i class="fa-solid fa-map"></i>
+              <select id="drvState"></select>
+            </div>
+          </div>
+        </div>
+        <button class="primary-btn" id="saveDriverBtn" style="height:42px; font-size:0.9rem;">
+          <i class="fa-solid fa-plus"></i> حفظ في السجل الرسمي
+        </button>
+      </div>
+
+      <div id="driversList"></div>
+    </div>
+
+    <div class="sub-page" id="walletPage">
+      <div class="page-header">
+        <h2 class="page-title">الحسابات البنكية المعتمدة</h2>
+      </div>
+      <div class="history-card">
+        <div>
+          <strong>بنكك (بنك الخرطوم)</strong><br />
+          <span style="font-size:0.82rem; color:var(--muted);">رقم الحساب: 2458910</span>
+        </div>
+        <i class="fa-solid fa-building-columns" style="color:var(--primary);"></i>
+      </div>
+      <div class="history-card">
+        <div>
+          <strong>فوري (بنك فيصل)</strong><br />
+          <span style="font-size:0.82rem; color:var(--muted);">رقم الحساب: 8830142</span>
+        </div>
+        <i class="fa-solid fa-building-columns" style="color:var(--primary);"></i>
+      </div>
+      <div class="history-card">
+        <div>
+          <strong>أوكاش (بنك أم درمان الوطني)</strong><br />
+          <span style="font-size:0.82rem; color:var(--muted);">رقم الحساب: 551908</span>
+        </div>
+        <i class="fa-solid fa-building-columns" style="color:var(--primary);"></i>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="home">
+        <i class="fa-solid fa-map-location-dot"></i>
+        <span>الرئيسية</span>
+      </button>
+      <button class="nav-item" data-tab="trips">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        <span>رحلاتي</span>
+      </button>
+      <button class="nav-item" data-tab="drivers">
+        <i class="fa-solid fa-id-card"></i>
+        <span>السائقين</span>
+      </button>
+      <button class="nav-item" data-tab="wallet">
+        <i class="fa-solid fa-wallet"></i>
+        <span>البنوك</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="modal-backdrop" id="cancelModal">
+    <div class="modal-card">
+      <h3 style="margin-bottom:6px; color:var(--danger);">إلغاء الرحلة؟</h3>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:14px;">اختر سبب الإلغاء للمتابعة</p>
+      <button class="reason-btn selected">السائق تأخر كثيراً</button>
+      <button class="reason-btn">غيرت وجهتي</button>
+      <button class="reason-btn">وجدت وسيلة مواصلات أخرى</button>
+      <div class="modal-actions">
+        <button class="reason-btn" id="closeCancelModal" style="margin:0;">تراجع</button>
+        <button class="primary-btn" id="confirmCancelBtn" style="height:42px; background:var(--danger); font-size:0.9rem;">تأكيد الإلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal-card">
+      <i class="fa-solid fa-user-shield" style="font-size:2rem; color:var(--primary); margin-bottom:8px;"></i>
+      <h3 style="margin-bottom:6px;">صلاحية الشخص الرئيسي</h3>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">أدخل الرمز السري لتعديل سجل السائقين</p>
+      <input type="password" id="adminPinInput" placeholder="••••" maxlength="8"
+        style="width:100%; height:44px; text-align:center; font-size:1.2rem; letter-spacing:6px; border:1.5px solid var(--border); border-radius:12px; outline:none; margin-bottom:12px;" />
+      <div class="modal-actions">
+        <button class="reason-btn" id="closePinModal" style="margin:0;">إلغاء</button>
+        <button class="primary-btn" id="verifyPinBtn" style="height:42px; font-size:0.9rem;">دخول</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // تعبئة العلامة المائية
+    const watermarkGrid = document.getElementById('watermarkGrid');
+    for (let i = 0; i < 18; i++) {
+      const el = document.createElement('div');
+      el.className = 'watermark-item';
+      el.textContent = 'المهندس mohammed awad';
+      watermarkGrid.appendChild(el);
+    }
+
+    const ADMIN_PIN = '1234';
+    let isAdmin = false;
+
+    const sudanStates = [
+      { name: 'الخرطوم', coords: [15.5007, 32.5599], basePrice: 18000, towns: ['الخرطوم', 'بحري', 'أم درمان', 'شرق النيل', 'كرري', 'جبل أولياء', 'أمبدة'] },
+      { name: 'الجزيرة', coords: [14.4012, 33.5199], basePrice: 18000, towns: ['ود مدني', 'المناقل', 'الحصاحيصا', 'رفاعة', 'الكاملين', 'أم القرى'] },
+      { name: 'البحر الأحمر', coords: [19.6158, 37.2164], basePrice: 45000, towns: ['بورتسودان', 'سواكن', 'طوكر', 'سنكات', 'جبيت'] },
+      { name: 'نهر النيل', coords: [17.7022, 33.9781], basePrice: 28000, towns: ['الدامر', 'عطبرة', 'شندي', 'بربر', 'أبو حمد', 'المتمة'] },
+      { name: 'الشمالية', coords: [19.1698, 30.4749], basePrice: 36000, towns: ['دنقلا', 'كريمة', 'مروي', 'وادي حلفا', 'الدبة'] },
+      { name: 'كسلا', coords: [15.4509, 36.4000], basePrice: 38000, towns: ['كسلا', 'حلفا الجديدة', 'خشم القربة', 'همشكوريب'] },
+      { name: 'القضارف', coords: [14.0349, 35.3834], basePrice: 34000, towns: ['القضارف', 'الفاو', 'الشواك', 'دوكة'] },
+      { name: 'سنار', coords: [13.5691, 33.5672], basePrice: 24000, towns: ['سنجة', 'سنار', 'السوكي', 'الدندر', 'الدالي'] },
+      { name: 'النيل الأبيض', coords: [13.1629, 32.6635], basePrice: 22000, towns: ['ربك', 'كوستي', 'الدويم', 'القطينة', 'تندلتي'] },
+      { name: 'النيل الأزرق', coords: [11.7891, 34.3592], basePrice: 35000, towns: ['الدمازين', 'الروصيرص', 'قيسان', 'باو'] },
+      { name: 'شمال كردفان', coords: [13.1842, 30.2167], basePrice: 32000, towns: ['الأبيض', 'أم روابة', 'الرهد', 'بارا', 'سودري'] },
+      { name: 'جنوب كردفان', coords: [11.0111, 29.7183], basePrice: 42000, towns: ['كادوقلي', 'الدلنج', 'أبو جبيهة', 'العباسية'] },
+      { name: 'غرب كردفان', coords: [12.7100, 28.4300], basePrice: 40000, towns: ['الفولة', 'النهود', 'بابنوسة', 'المجلد', 'أبو زبد'] },
+      { name: 'شمال دارفور', coords: [13.6279, 25.3494], basePrice: 52000, towns: ['الفاشر', 'كتم', 'كبكابية', 'مليط'] },
+      { name: 'جنوب دارفور', coords: [12.0489, 24.8807], basePrice: 55000, towns: ['نيالا', 'الضعين', 'كاس', 'تلس', 'رهيد البردي'] },
+      { name: 'غرب دارفور', coords: [13.4526, 22.4472], basePrice: 60000, towns: ['الجنينة', 'مورني', 'فوربرنقا', 'كلبس'] },
+      { name: 'وسط دارفور', coords: [12.9000, 23.4833], basePrice: 58000, towns: ['زالنجي', 'نيرتتي', 'وادي صالح', 'مكجر'] },
+      { name: 'شرق دارفور', coords: [11.4619, 26.1258], basePrice: 50000, towns: ['الضعين', 'أبو كارنكا', 'شعيرية', 'عديلة'] }
+    ];
+
+    const rakshaSvg = `
+      <svg class="raksha-icon" viewBox="0 0 64 48" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 10h26c6 0 11 4 13 10l3 8h-6v4h-3c0-4-3-7-7-7s-7 3-7 7H22c0-4-3-7-7-7s-7 3-7 7H5v-8l4-9c1-3 2-5 3-5zm3 4-3 7h12v-7H15zm12 0v7h14l-2-4c-1-2-3-3-6-3h-6z"/>
+        <circle cx="15" cy="35" r="5.5"/>
+        <circle cx="44" cy="35" r="5.5"/>
+        <rect x="46" y="21" width="6" height="4" rx="1"/>
+      </svg>
+    `;
+
+    const vehiclesData = {
+      city: [
+        { id: 'raksha', name: 'ركشة', isSvg: true, price: 2500 },
+        { id: 'car', name: 'أمجاد / سيارة', icon: 'fa-car-side', price: 3500 },
+        { id: 'ac', name: 'مكيفة', icon: 'fa-taxi', price: 5500 }
+      ],
+      intercity: [
+        { id: 'bus', name: 'بص سفري', icon: 'fa-bus', price: 18000 },
+        { id: 'hafila', name: 'حافلة', icon: 'fa-van-shuttle', price: 24000 },
+        { id: 'vip', name: 'ملاكي VIP', icon: 'fa-car', price: 40000 }
+      ]
+    };
+
+    const banksInfo = {
+      bankak: { name: 'بنكك (بنك الخرطوم)', acc: '2458910' },
+      fawry: { name: 'فوري (بنك فيصل)', acc: '8830142' },
+      ocash: { name: 'أوكاش (بنك أم درمان)', acc: '551908' }
+    };
+
+    let currentMode = 'city';
+    let selectedVehicle = vehiclesData.city[0];
+    let selectedPay = 'cash';
+
+    const cityStateSelect = document.getElementById('cityStateSelect');
+    const cityTownSelect = document.getElementById('cityTownSelect');
+    const fromStateSelect = document.getElementById('fromStateSelect');
+    const toStateSelect = document.getElementById('toStateSelect');
+    const drvStateSelect = document.getElementById('drvState');
+
+    sudanStates.forEach(st => {
+      cityStateSelect.add(new Option(st.name, st.name));
+      fromStateSelect.add(new Option(st.name, st.name));
+      toStateSelect.add(new Option(st.name, st.name));
+      drvStateSelect.add(new Option(st.name, st.name));
+    });
+    toStateSelect.selectedIndex = 1;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    const map = L.map('map', { zoomControl: false, attributionControl: false }).setView([15.5007, 32.5599], 12);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 18
+    }).addTo(map);
+
+    let pickupMarker = L.marker([15.5007, 32.5599]).addTo(map);
+    let destMarker = L.marker([15.5400, 32.5300]).addTo(map);
+    let routeLine = L.polyline([[15.5007, 32.5599], [15.5400, 32.5300]], { color: '#0f766e', weight: 4, dashArray: '6, 8' }).addTo(map);
+
+    function populateTowns() {
+      const st = sudanStates.find(s => s.name === cityStateSelect.value) || sudanStates[0];
+      cityTownSelect.innerHTML = '';
+      st.towns.forEach(t => cityTownSelect.add(new Option(t, t)));
+      map.setView(st.coords, 12);
+      pickupMarker.setLatLng(st.coords);
+      destMarker.setLatLng([st.coords[0] + 0.03, st.coords[1] - 0.02]);
+      routeLine.setLatLngs([pickupMarker.getLatLng(), destMarker.getLatLng()]);
+    }
+    cityStateSelect.onchange = populateTowns;
+    populateTowns();
+
+    function updatePrice() {
+      let price = selectedVehicle.price;
+      if (currentMode === 'intercity') {
+        const toSt = sudanStates.find(s => s.name === toStateSelect.value) || sudanStates[1];
+        const base = toSt.basePrice;
+        price = selectedVehicle.id === 'bus' ? base : selectedVehicle.id === 'hafila' ? base + 6000 : base + 22000;
+      }
+      document.getElementById('totalPriceLabel').textContent = `· ${price.toLocaleString()} ج.س`;
+      return price;
+    }
+
+    function renderVehicles() {
+      const wrap = document.getElementById('vehicleOptions');
+      const list = vehiclesData[currentMode];
+      selectedVehicle = list[0];
+      wrap.innerHTML = '';
+      list.forEach((v, i) => {
+        const card = document.createElement('div');
+        card.className = `vehicle-card ${i === 0 ? 'active' : ''}`;
+        const iconHtml = v.isSvg ? rakshaSvg : `<i class="fa-solid ${v.icon}"></i>`;
+        card.innerHTML = `${iconHtml}<span class="name">${v.name}</span><span class="price">${v.price.toLocaleString()} ج.س</span>`;
+        card.onclick = () => {
+          document.querySelectorAll('.vehicle-card').forEach(c => c.classList.remove('active'));
+          card.classList.add('active');
+          selectedVehicle = v;
+          updatePrice();
+        };
+        wrap.appendChild(card);
+      });
+      updatePrice();
+    }
+    renderVehicles();
+
+    function updateIntercityMap() {
+      const fromSt = sudanStates.find(s => s.name === fromStateSelect.value) || sudanStates[0];
+      const toSt = sudanStates.find(s => s.name === toStateSelect.value) || sudanStates[1];
+      pickupMarker.setLatLng(fromSt.coords);
+      destMarker.setLatLng(toSt.coords);
+      routeLine.setLatLngs([fromSt.coords, toSt.coords]);
+      map.fitBounds(routeLine.getBounds(), { padding: [60, 60] });
+      updatePrice();
+    }
+    fromStateSelect.onchange = updateIntercityMap;
+    toStateSelect.onchange = updateIntercityMap;
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+        const isInter = currentMode === 'intercity';
+        document.getElementById('cityFields').style.display = isInter ? 'none' : 'flex';
+        document.getElementById('intercityFields').style.display = isInter ? 'flex' : 'none';
+        renderVehicles();
+        if (isInter) updateIntercityMap();
+        else populateTowns();
+      };
+    });
+
+    document.getElementById('gpsBtn').onclick = () => {
+      if (!navigator.geolocation) return showToast('المتصفح لا يدعم تحديد الموقع');
+      showToast('جاري تحديد موقعك عبر GPS...');
+      navigator.geolocation.getCurrentPosition(pos => {
+        const { latitude, longitude } = pos.coords;
+        pickupMarker.setLatLng([latitude, longitude]);
+        map.setView([latitude, longitude], 14);
+        routeLine.setLatLngs([[latitude, longitude], destMarker.getLatLng()]);
+        document.getElementById('pickupInput').value = `موقعي الحالي (${latitude.toFixed(3)}, ${longitude.toFixed(3)})`;
+        showToast('تم تحديد موقعك بنجاح');
+      }, () => showToast('تعذر الوصول للـ GPS'));
+    };
+
+    document.querySelectorAll('.pay-chip').forEach(chip => {
+      chip.onclick = () => {
+        document.querySelectorAll('.pay-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        selectedPay = chip.dataset.pay;
+        const bankBox = document.getElementById('bankBox');
+        if (selectedPay === 'cash') {
+          bankBox.classList.remove('show');
+        } else {
+          document.getElementById('bankNameLabel').textContent = banksInfo[selectedPay].name;
+          document.getElementById('bankAccountNo').textContent = banksInfo[selectedPay].acc;
+          bankBox.classList.add('show');
+        }
+      };
+    });
+
+    document.getElementById('copyAccBtn').onclick = () => {
+      const acc = document.getElementById('bankAccountNo').textContent;
+      navigator.clipboard?.writeText(acc);
+      showToast(`تم نسخ رقم الحساب: ${acc}`);
+    };
+
+    document.getElementById('confirmRideBtn').onclick = () => {
+      if (selectedPay !== 'cash' && !document.getElementById('bankRefInput').value.trim()) {
+        return showToast('يرجى إدخال رقم عملية التحويل أولاً');
+      }
+      const price = updatePrice();
+      const routeText = currentMode === 'city'
+        ? `${cityTownSelect.value}: ${document.getElementById('pickupInput').value} ← ${document.getElementById('destInput').value}`
+        : `${fromStateSelect.value} ← ${toStateSelect.value}`;
+      const payLabel = selectedPay === 'cash' ? 'كاش' : banksInfo[selectedPay].name.split(' ')[0];
+      document.getElementById('activeRouteText').textContent = routeText;
+      document.getElementById('activePayText').textContent = `${selectedVehicle.name} · ${payLabel} · ${price.toLocaleString()} ج.س`;
+      document.getElementById('bookingForm').style.display = 'none';
+      document.getElementById('activeTripView').classList.add('show');
+      showToast('تم إرسال طلبك بنجاح!');
+    };
+
+    document.getElementById('openCancelModalBtn').onclick = () => document.getElementById('cancelModal').classList.add('show');
+    document.getElementById('closeCancelModal').onclick = () => document.getElementById('cancelModal').classList.remove('show');
+    document.querySelectorAll('#cancelModal .reason-btn').forEach(btn => {
+      if (btn.id === 'closeCancelModal') return;
+      btn.onclick = () => {
+        document.querySelectorAll('#cancelModal .reason-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+      };
+    });
+    document.getElementById('confirmCancelBtn').onclick = () => {
+      document.getElementById('cancelModal').classList.remove('show');
+      document.getElementById('activeTripView').classList.remove('show');
+      document.getElementById('bookingForm').style.display = 'block';
+      showToast('تم إلغاء الرحلة');
+    };
+
+    const defaultDrivers = [
+      { id: 1, name: 'أحمد محمد علي', phone: '0912345678', plate: 'خ 1 / 44821', type: 'أمجاد / سيارة', state: 'الخرطوم' },
+      { id: 2, name: 'عمر حسن إبراهيم', phone: '0123456789', plate: 'ج / 10932', type: 'حافلة', state: 'الجزيرة' }
+    ];
+
+    function getDrivers() {
+      try {
+        const saved = localStorage.getItem('masar_drivers');
+        return saved ? JSON.parse(saved) : defaultDrivers;
+      } catch {
+        return defaultDrivers;
+      }
+    }
+
+    function saveDrivers(list) {
+      localStorage.setItem('masar_drivers', JSON.stringify(list));
+    }
+
+    function renderDrivers() {
+      const container = document.getElementById('driversList');
+      const drivers = getDrivers();
+      container.innerHTML = '';
+      drivers.forEach(d => {
+        const card = document.createElement('div');
+        card.className = 'history-card';
+        card.innerHTML = `
+          <div>
+            <strong>${d.name}</strong><br />
+            <span style="font-size:0.78rem; color:var(--muted);">
+              ${d.type} · لوحة: ${d.plate} · ${d.state}
+            </span><br />
+            <span style="font-size:0.78rem; color:var(--primary); font-weight:700;">
+              <i class="fa-solid fa-phone" style="font-size:0.7rem;"></i> ${d.phone}
+            </span>
+          </div>
+          <div class="driver-actions">
+            ${isAdmin ? `<button class="icon-action-btn delete" onclick="deleteDriver(${d.id})" title="حذف"><i class="fa-solid fa-trash"></i></button>` : `<i class="fa-solid fa-lock" style="color:#cbd5e1;"></i>`}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    window.deleteDriver = function(id) {
+      if (!isAdmin) return showToast('غير مصرح — للشخص الرئيسي فقط');
+      const updated = getDrivers().filter(d => d.id !== id);
+      saveDrivers(updated);
+      renderDrivers();
+      showToast('تم حذف السائق من السجل');
+    };
+
+    function updateAdminUI() {
+      const btn = document.getElementById('adminToggleBtn');
+      const label = document.getElementById('adminBtnLabel');
+      const banner = document.getElementById('adminBanner');
+      const bannerText = document.getElementById('adminBannerText');
+      const box = document.getElementById('addDriverBox');
+
+      if (isAdmin) {
+        btn.classList.add('unlocked');
+        btn.querySelector('i').className = 'fa-solid fa-lock-open';
+        label.textContent = 'قفل الإدارة';
+        banner.classList.add('unlocked');
+        bannerText.textContent = 'وضع المدير مفعّل — يمكنك إضافة أو حذف السائقين';
+        box.classList.add('show');
+      } else {
+        btn.classList.remove('unlocked');
+        btn.querySelector('i').className = 'fa-solid fa-lock';
+        label.textContent = 'دخول المدير';
+        banner.classList.remove('unlocked');
+        bannerText.textContent = 'السجل للقراءة فقط — الإضافة والحذف للشخص الرئيسي فقط';
+        box.classList.remove('show');
+      }
+      renderDrivers();
+    }
+
+    document.getElementById('adminToggleBtn').onclick = () => {
+      if (isAdmin) {
+        isAdmin = false;
+        updateAdminUI();
+        showToast('تم قفل السجل');
+      } else {
+        document.getElementById('adminPinInput').value = '';
+        document.getElementById('pinModal').classList.add('show');
+        document.getElementById('adminPinInput').focus();
+      }
+    };
+
+    document.getElementById('closePinModal').onclick = () => document.getElementById('pinModal').classList.remove('show');
+
+    document.getElementById('verifyPinBtn').onclick = () => {
+      const pin = document.getElementById('adminPinInput').value.trim();
+      if (pin === ADMIN_PIN) {
+        isAdmin = true;
+        document.getElementById('pinModal').classList.remove('show');
+        updateAdminUI();
+        showToast('تم تفعيل صلاحية الشخص الرئيسي');
+      } else {
+        showToast('الرمز السري غير صحيح!');
+      }
+    };
+
+    document.getElementById('saveDriverBtn').onclick = () => {
+      if (!isAdmin) return showToast('غير مصرح — للشخص الرئيسي فقط');
+      const name = document.getElementById('drvName').value.trim();
+      const phone = document.getElementById('drvPhone').value.trim();
+      const plate = document.getElementById('drvPlate').value.trim();
+      const type = document.getElementById('drvType').value;
+      const state = document.getElementById('drvState').value;
+
+      if (!name || !phone || !plate) {
+        return showToast('يرجى إدخال الاسم ورقم الهاتف ورقم اللوحة');
+      }
+
+      const list = getDrivers();
+      list.unshift({ id: Date.now(), name, phone, plate, type, state });
+      saveDrivers(list);
+      document.getElementById('drvName').value = '';
+      document.getElementById('drvPhone').value = '';
+      document.getElementById('drvPlate').value = '';
+      renderDrivers();
+      showToast('تم تسجيل السائق بنجاح');
+    };
+
+    renderDrivers();
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.onclick = () => {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
+        const tab = item.dataset.tab;
+        document.getElementById('tripsPage').classList.toggle('active', tab === 'trips');
+        document.getElementById('driversPage').classList.toggle('active', tab === 'drivers');
+        document.getElementById('walletPage').classList.toggle('active', tab === 'wallet');
+      };
+    });
+  </script>
+</body>
+</html>
