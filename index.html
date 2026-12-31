@@ -15,6 +15,8 @@
     :root {
       --primary: #0f766e;
       --primary-dark: #115e59;
+      --fb: #1877f2;
+      --fb-dark: #166fe5;
       --accent: #f59e0b;
       --danger: #ef4444;
       --bg: #f1f5f9;
@@ -53,18 +55,9 @@
       box-shadow: 0 20px 50px rgba(0,0,0,0.2);
     }
 
-    #map {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      background: #e2e8f0;
-    }
+    #map { position: absolute; inset: 0; z-index: 1; background: #e2e8f0; }
+    .leaflet-control-attribution { display: none !important; }
 
-    .leaflet-control-attribution {
-      display: none !important;
-    }
-
-    /* علامة مائية غير معيقة للضغط */
     .watermark {
       position: absolute;
       inset: 0;
@@ -75,7 +68,6 @@
       align-items: center;
       justify-content: center;
     }
-
     .watermark-grid {
       position: absolute;
       width: 180%;
@@ -87,15 +79,7 @@
       opacity: 0.085;
       align-content: center;
     }
-
-    .watermark-item {
-      text-align: center;
-      font-size: 1rem;
-      font-weight: 800;
-      color: #0f172a;
-      white-space: nowrap;
-      user-select: none;
-    }
+    .watermark-item { text-align: center; font-size: 1rem; font-weight: 800; color: #0f172a; white-space: nowrap; user-select: none; }
 
     .top-bar {
       position: relative;
@@ -104,43 +88,30 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       pointer-events: none;
     }
-
-    .brand-badge, .gps-btn {
+    .brand-badge, .gps-btn, .account-chip {
       pointer-events: auto;
       background: var(--surface);
       border: 1px solid var(--border);
       box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-      height: 44px;
+      height: 42px;
       border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-
-    .brand-badge {
-      padding: 0 14px;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 1.05rem;
-      color: var(--primary);
-    }
-
-    .gps-btn {
-      width: 44px;
-      color: var(--primary);
       cursor: pointer;
-      font-size: 1.1rem;
     }
+    .brand-badge { padding: 0 12px; gap: 6px; font-weight: 800; font-size: 1rem; color: var(--primary); cursor: default; }
+    .account-chip { padding: 0 12px; gap: 6px; font-weight: 700; font-size: 0.82rem; color: var(--fb); }
+    .gps-btn { width: 42px; color: var(--primary); font-size: 1.05rem; }
 
     .mode-switch {
       position: relative;
       z-index: 15;
       margin: 4px 16px 0;
       background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
       padding: 5px;
       border-radius: 16px;
       display: grid;
@@ -148,7 +119,6 @@
       gap: 4px;
       box-shadow: 0 6px 18px rgba(0,0,0,0.08);
     }
-
     .mode-btn {
       border: none;
       background: transparent;
@@ -163,17 +133,11 @@
       justify-content: center;
       gap: 6px;
     }
-
-    .mode-btn.active {
-      background: var(--primary);
-      color: #fff;
-    }
+    .mode-btn.active { background: var(--primary); color: #fff; }
 
     .bottom-sheet {
       position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 68px;
+      left: 0; right: 0; bottom: 68px;
       z-index: 15;
       background: var(--surface);
       border-radius: 26px 26px 0 0;
@@ -182,436 +146,169 @@
       max-height: 66vh;
       overflow-y: auto;
     }
+    .sheet-handle { width: 42px; height: 4px; background: #cbd5e1; border-radius: 99px; margin: 0 auto 12px; }
+    .input-group { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-    .sheet-handle {
-      width: 42px;
-      height: 4px;
-      background: #cbd5e1;
-      border-radius: 99px;
-      margin: 0 auto 12px;
-    }
-
-    .input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      margin-bottom: 12px;
-    }
-
-    .two-col {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .field {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .field i {
-      position: absolute;
-      right: 12px;
-      font-size: 0.9rem;
-      color: var(--primary);
-      pointer-events: none;
-    }
-
-    .field.dest i {
-      color: var(--accent);
-    }
-
+    .field { position: relative; display: flex; align-items: center; }
+    .field i.lead { position: absolute; right: 12px; font-size: 0.9rem; color: var(--primary); pointer-events: none; }
+    .field.dest i.lead { color: var(--accent); }
     .field input, .field select {
-      width: 100%;
-      height: 44px;
-      padding: 0 34px 0 10px;
-      border-radius: 13px;
-      border: 1.5px solid var(--border);
-      background: #f8fafc;
-      font-size: 0.86rem;
-      color: var(--text);
-      outline: none;
+      width: 100%; height: 44px; padding: 0 34px 0 38px;
+      border-radius: 13px; border: 1.5px solid var(--border);
+      background: #f8fafc; font-size: 0.88rem; color: var(--text); outline: none;
+    }
+    .field input.no-eye { padding-left: 10px; }
+    .eye-btn {
+      position: absolute; left: 10px; border: none; background: transparent;
+      color: var(--muted); cursor: pointer; font-size: 0.9rem;
     }
 
-    .options-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
+    .options-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .vehicle-card {
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 6px;
-      text-align: center;
-      cursor: pointer;
-      background: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 10px 6px;
+      text-align: center; cursor: pointer; background: #f8fafc;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
+    .vehicle-card.active { border-color: var(--primary); background: #f0fdfa; }
+    .vehicle-card i { font-size: 1.35rem; color: var(--primary); margin-bottom: 4px; }
+    .vehicle-card svg.raksha-icon { width: 28px; height: 24px; fill: var(--primary); margin-bottom: 3px; }
+    .vehicle-card .name { font-size: 0.82rem; font-weight: 700; }
+    .vehicle-card .price { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
 
-    .vehicle-card.active {
-      border-color: var(--primary);
-      background: #f0fdfa;
-    }
-
-    .vehicle-card i {
-      font-size: 1.35rem;
-      color: var(--primary);
-      margin-bottom: 4px;
-    }
-
-    .vehicle-card svg.raksha-icon {
-      width: 28px;
-      height: 24px;
-      fill: var(--primary);
-      margin-bottom: 3px;
-    }
-
-    .vehicle-card .name {
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    .vehicle-card .price {
-      font-size: 0.76rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .section-label {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 6px;
-      display: block;
-    }
-
-    .payment-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
+    .section-label { font-size: 0.84rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; display: block; }
+    .payment-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
     .pay-chip {
-      border: 1.5px solid var(--border);
-      background: #fff;
-      border-radius: 12px;
-      padding: 7px 4px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
+      border: 1.5px solid var(--border); background: #fff; border-radius: 12px;
+      padding: 7px 4px; font-size: 0.78rem; font-weight: 700; cursor: pointer; text-align: center;
     }
-
-    .pay-chip.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    .pay-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .bank-box {
-      display: none;
-      background: #f0fdfa;
-      border: 1px dashed var(--primary);
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      font-size: 0.84rem;
+      display: none; background: #f0fdfa; border: 1px dashed var(--primary);
+      border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.84rem;
     }
-
     .bank-box.show { display: block; }
-
-    .bank-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .copy-btn {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 0.75rem;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    .bank-ref-input {
-      width: 100%;
-      height: 38px;
-      border-radius: 10px;
-      border: 1px solid #99f6e4;
-      padding: 0 10px;
-      font-size: 0.85rem;
-      outline: none;
-      background: #fff;
-    }
+    .bank-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .copy-btn { background: var(--primary); color: #fff; border: none; padding: 4px 10px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; font-weight: 600; }
+    .bank-ref-input { width: 100%; height: 38px; border-radius: 10px; border: 1px solid #99f6e4; padding: 0 10px; font-size: 0.85rem; outline: none; background: #fff; }
 
     .primary-btn {
-      width: 100%;
-      height: 48px;
-      border: none;
-      border-radius: 14px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
+      width: 100%; height: 48px; border: none; border-radius: 14px;
+      background: var(--primary); color: #fff; font-size: 1rem; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .fb-btn {
+      width: 100%; height: 48px; border: none; border-radius: 12px;
+      background: var(--fb); color: #fff; font-size: 1rem; font-weight: 800; cursor: pointer;
+    }
+    .fb-btn:hover { background: var(--fb-dark); }
+    .fb-btn-green {
+      width: 100%; height: 44px; border: none; border-radius: 10px;
+      background: #42b72a; color: #fff; font-size: 0.94rem; font-weight: 800; cursor: pointer;
+    }
+    .wa-btn {
+      width: 100%; height: 44px; border: none; border-radius: 14px;
+      background: #16a34a; color: #fff; font-size: 0.92rem; font-weight: 700;
+      cursor: pointer; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px;
     }
 
     .active-trip { display: none; text-align: center; }
     .active-trip.show { display: block; }
-
     .driver-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      padding: 12px;
-      border-radius: 16px;
-      margin: 10px 0 14px;
-      text-align: right;
+      display: flex; align-items: center; justify-content: space-between;
+      background: #f8fafc; border: 1px solid var(--border); padding: 12px;
+      border-radius: 16px; margin: 10px 0 12px; text-align: right;
     }
-
     .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #ccfbf1;
-      color: var(--primary-dark);
-      padding: 5px 12px;
-      border-radius: 99px;
-      font-size: 0.82rem;
-      font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px; background: #ccfbf1;
+      color: var(--primary-dark); padding: 5px 12px; border-radius: 99px; font-size: 0.82rem; font-weight: 700;
     }
-
     .cancel-btn {
-      width: 100%;
-      height: 46px;
-      border: 1.5px solid #fecaca;
-      background: #fef2f2;
-      color: var(--danger);
-      border-radius: 14px;
-      font-weight: 800;
-      font-size: 0.95rem;
-      cursor: pointer;
+      width: 100%; height: 46px; border: 1.5px solid #fecaca; background: #fef2f2;
+      color: var(--danger); border-radius: 14px; font-weight: 800; font-size: 0.95rem; cursor: pointer;
     }
 
-    .sub-page {
-      display: none;
-      position: absolute;
-      inset: 0;
-      bottom: 68px;
-      background: var(--bg);
-      z-index: 20;
-      padding: 18px 16px;
-      overflow-y: auto;
-    }
-
+    .sub-page { display: none; position: absolute; inset: 0; bottom: 68px; background: var(--bg); z-index: 20; padding: 18px 16px; overflow-y: auto; }
     .sub-page.active { display: block; }
-
-    .page-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .page-title {
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: var(--primary-dark);
-    }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .page-title { font-size: 1.2rem; font-weight: 800; color: var(--primary-dark); }
 
     .admin-toggle-btn {
-      border: 1.5px solid var(--primary);
-      background: #f0fdfa;
-      color: var(--primary-dark);
-      padding: 6px 12px;
-      border-radius: 10px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      border: 1.5px solid var(--primary); background: #f0fdfa; color: var(--primary-dark);
+      padding: 6px 12px; border-radius: 10px; font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
-
-    .admin-toggle-btn.unlocked {
-      background: var(--primary);
-      color: #fff;
-    }
-
+    .admin-toggle-btn.unlocked { background: var(--primary); color: #fff; }
     .admin-banner {
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fde68a;
-      padding: 8px 12px;
-      border-radius: 12px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      background: #fef3c7; color: #92400e; border: 1px solid #fde68a;
+      padding: 8px 12px; border-radius: 12px; font-size: 0.8rem; font-weight: 700;
+      margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
     }
+    .admin-banner.unlocked { background: #ccfbf1; color: var(--primary-dark); border-color: #99f6e4; }
 
-    .admin-banner.unlocked {
-      background: #ccfbf1;
-      color: var(--primary-dark);
-      border-color: #99f6e4;
+    .admin-panel {
+      background: var(--surface); border: 1.5px solid var(--primary);
+      border-radius: 16px; padding: 12px; margin-bottom: 14px; display: none;
     }
-
-    .add-driver-box {
-      background: var(--surface);
-      border: 1.5px solid var(--primary);
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 14px;
-      display: none;
-    }
-
-    .add-driver-box.show { display: block; }
+    .admin-panel.show { display: block; }
 
     .history-card {
-      background: var(--surface);
-      border-radius: 16px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      border: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      background: var(--surface); border-radius: 16px; padding: 12px 14px;
+      margin-bottom: 10px; border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-
-    .driver-actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    .icon-action-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: none;
-      cursor: pointer;
-      font-size: 0.85rem;
-    }
-
-    .icon-action-btn.delete {
-      background: #fef2f2;
-      color: var(--danger);
-    }
+    .driver-actions { display: flex; gap: 6px; }
+    .icon-action-btn { width: 34px; height: 34px; border-radius: 10px; border: none; cursor: pointer; font-size: 0.85rem; }
+    .icon-action-btn.delete { background: #fef2f2; color: var(--danger); }
 
     .bottom-nav {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 68px;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      z-index: 30;
+      position: absolute; left: 0; right: 0; bottom: 0; height: 68px;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 30;
     }
-
     .nav-item {
-      border: none;
-      background: transparent;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      color: var(--muted);
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
+      border: none; background: transparent; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 4px; color: var(--muted);
+      font-size: 0.74rem; font-weight: 700; cursor: pointer;
     }
-
     .nav-item i { font-size: 1.15rem; }
     .nav-item.active { color: var(--primary); }
 
+    /* مودال تسجيل الحساب بأسلوب فيسبوك */
     .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6);
+      z-index: 100; align-items: center; justify-content: center; padding: 16px;
     }
-
     .modal-backdrop.show { display: flex; }
-
     .modal-card {
-      width: 100%;
-      max-width: 360px;
-      background: var(--surface);
-      border-radius: 22px;
-      padding: 20px;
-      text-align: center;
+      width: 100%; max-width: 380px; background: var(--surface);
+      border-radius: 22px; padding: 20px; text-align: center;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.25);
     }
+    .auth-logo { color: var(--fb); font-size: 1.7rem; font-weight: 800; margin-bottom: 2px; }
+    .auth-sub { color: var(--muted); font-size: 0.84rem; margin-bottom: 12px; }
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: #f1f5f9; padding: 4px; border-radius: 12px; margin-bottom: 12px;
+    }
+    .auth-tab { border: none; background: transparent; padding: 8px; border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 0.88rem; }
+    .auth-tab.active { background: #fff; color: var(--fb); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
 
     .reason-btn {
-      width: 100%;
-      padding: 10px;
-      border: 1.5px solid var(--border);
-      background: #f8fafc;
-      border-radius: 12px;
-      margin-bottom: 8px;
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
+      width: 100%; padding: 10px; border: 1.5px solid var(--border);
+      background: #f8fafc; border-radius: 12px; margin-bottom: 8px;
+      font-weight: 600; font-size: 0.88rem; cursor: pointer;
     }
-
-    .reason-btn.selected {
-      border-color: var(--danger);
-      background: #fef2f2;
-      color: var(--danger);
-    }
-
-    .modal-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 12px;
-    }
+    .reason-btn.selected { border-color: var(--danger); background: #fef2f2; color: var(--danger); }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 
     .toast {
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 99px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      z-index: 200;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s;
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px;
+      font-size: 0.84rem; font-weight: 600; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.25s;
     }
-
     .toast.show { opacity: 1; }
   </style>
 </head>
@@ -620,7 +317,6 @@
   <div class="app-shell">
     <div id="map"></div>
 
-    <!-- علامة مائية متكررة -->
     <div class="watermark" aria-hidden="true">
       <div class="watermark-grid" id="watermarkGrid"></div>
     </div>
@@ -630,16 +326,22 @@
         <i class="fa-solid fa-route"></i>
         <span>مسار</span>
       </div>
-      <button class="gps-btn" id="gpsBtn" title="تحديد موقعي الحالي">
-        <i class="fa-solid fa-location-crosshairs"></i>
-      </button>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button type="button" class="account-chip" id="openAuthBtn">
+          <i class="fa-solid fa-user-circle"></i>
+          <span id="accountLabel">تسجيل الدخول</span>
+        </button>
+        <button type="button" class="gps-btn" id="gpsBtn" title="تحديد موقعي الحالي">
+          <i class="fa-solid fa-location-crosshairs"></i>
+        </button>
+      </div>
     </div>
 
     <div class="mode-switch">
-      <button class="mode-btn active" data-mode="city">
+      <button type="button" class="mode-btn active" data-mode="city">
         <i class="fa-solid fa-car-side"></i> داخل الولاية
       </button>
-      <button class="mode-btn" data-mode="intercity">
+      <button type="button" class="mode-btn" data-mode="intercity">
         <i class="fa-solid fa-bus"></i> بين الولايات
       </button>
     </div>
@@ -651,31 +353,31 @@
         <div class="input-group" id="cityFields">
           <div class="two-col">
             <div class="field">
-              <i class="fa-solid fa-map"></i>
+              <i class="fa-solid fa-map lead"></i>
               <select id="cityStateSelect"></select>
             </div>
             <div class="field dest">
-              <i class="fa-solid fa-city"></i>
+              <i class="fa-solid fa-city lead"></i>
               <select id="cityTownSelect"></select>
             </div>
           </div>
           <div class="field">
-            <i class="fa-solid fa-circle-dot"></i>
-            <input type="text" id="pickupInput" placeholder="موقع الانطلاق" value="وسط السوق" />
+            <i class="fa-solid fa-circle-dot lead"></i>
+            <input type="text" class="no-eye" id="pickupInput" placeholder="موقع الانطلاق" value="وسط السوق" />
           </div>
           <div class="field dest">
-            <i class="fa-solid fa-location-dot"></i>
-            <input type="text" id="destInput" placeholder="إلى أين تريد الذهاب؟" value="الحي الرئيسي" />
+            <i class="fa-solid fa-location-dot lead"></i>
+            <input type="text" class="no-eye" id="destInput" placeholder="إلى أين تريد الذهاب؟" value="الحي الرئيسي" />
           </div>
         </div>
 
         <div class="input-group" id="intercityFields" style="display:none;">
           <div class="field">
-            <i class="fa-solid fa-circle-dot"></i>
+            <i class="fa-solid fa-circle-dot lead"></i>
             <select id="fromStateSelect"></select>
           </div>
           <div class="field dest">
-            <i class="fa-solid fa-map-location-dot"></i>
+            <i class="fa-solid fa-map-location-dot lead"></i>
             <select id="toStateSelect"></select>
           </div>
         </div>
@@ -701,7 +403,7 @@
           <input type="text" class="bank-ref-input" id="bankRefInput" placeholder="أدخل رقم العملية بعد التحويل" />
         </div>
 
-        <button class="primary-btn" id="confirmRideBtn">
+        <button type="button" class="primary-btn" id="confirmRideBtn">
           <span>تأكيد الطلب</span>
           <span id="totalPriceLabel">· 2,500 ج.س</span>
         </button>
@@ -722,29 +424,24 @@
             <span style="color:var(--muted);">★ 4.9</span>
           </div>
         </div>
-        <button class="cancel-btn" id="openCancelModalBtn">
+        <button type="button" class="wa-btn" id="shareTripWaBtn">
+          <i class="fa-brands fa-whatsapp"></i> إرسال تفاصيل الرحلة عبر واتساب
+        </button>
+        <button type="button" class="cancel-btn" id="openCancelModalBtn">
           <i class="fa-solid fa-xmark"></i> إلغاء الرحلة (كنسلة)
         </button>
       </div>
     </div>
 
     <div class="sub-page" id="tripsPage">
-      <div class="page-header">
-        <h2 class="page-title">رحلاتي السابقة</h2>
-      </div>
-      <div class="history-card">
-        <div>
-          <strong>الخرطوم ← أم درمان</strong><br />
-          <span style="font-size:0.8rem; color:var(--muted);">أمس · بنكك</span>
-        </div>
-        <strong style="color:var(--primary);">4,000 ج.س</strong>
-      </div>
+      <div class="page-header"><h2 class="page-title">رحلاتي السابقة</h2></div>
+      <div id="tripsList"></div>
     </div>
 
     <div class="sub-page" id="driversPage">
       <div class="page-header">
         <h2 class="page-title">سجل السائقين والسيارات</h2>
-        <button class="admin-toggle-btn" id="adminToggleBtn">
+        <button type="button" class="admin-toggle-btn" id="adminToggleBtn">
           <i class="fa-solid fa-lock"></i>
           <span id="adminBtnLabel">دخول المدير</span>
         </button>
@@ -752,31 +449,31 @@
 
       <div class="admin-banner" id="adminBanner">
         <i class="fa-solid fa-shield-halved"></i>
-        <span id="adminBannerText">السجل للقراءة فقط — الإضافة والحذف للشخص الرئيسي فقط</span>
+        <span id="adminBannerText">السجل للقراءة فقط — الإضافة والحذف وتغيير الرمز للمدير فقط</span>
       </div>
 
-      <div class="add-driver-box" id="addDriverBox">
+      <div class="admin-panel" id="adminPanel">
         <strong style="display:block; margin-bottom:8px; color:var(--primary-dark); font-size:0.9rem;">
           إضافة سائق / سيارة جديدة
         </strong>
         <div class="input-group" style="margin-bottom:8px;">
           <div class="field">
-            <i class="fa-solid fa-user"></i>
-            <input type="text" id="drvName" placeholder="اسم السائق الرباعي" />
+            <i class="fa-solid fa-user lead"></i>
+            <input type="text" class="no-eye" id="drvName" placeholder="اسم السائق الرباعي" />
           </div>
           <div class="two-col">
             <div class="field">
-              <i class="fa-solid fa-phone"></i>
-              <input type="tel" id="drvPhone" placeholder="رقم الهاتف" />
+              <i class="fa-solid fa-phone lead"></i>
+              <input type="tel" class="no-eye" id="drvPhone" placeholder="رقم الهاتف" />
             </div>
             <div class="field">
-              <i class="fa-solid fa-hashtag"></i>
-              <input type="text" id="drvPlate" placeholder="رقم اللوحة" />
+              <i class="fa-solid fa-hashtag lead"></i>
+              <input type="text" class="no-eye" id="drvPlate" placeholder="رقم اللوحة" />
             </div>
           </div>
           <div class="two-col">
             <div class="field">
-              <i class="fa-solid fa-car"></i>
+              <i class="fa-solid fa-car lead"></i>
               <select id="drvType">
                 <option value="ركشة">ركشة</option>
                 <option value="أمجاد / سيارة">أمجاد / سيارة</option>
@@ -787,13 +484,31 @@
               </select>
             </div>
             <div class="field">
-              <i class="fa-solid fa-map"></i>
+              <i class="fa-solid fa-map lead"></i>
               <select id="drvState"></select>
             </div>
           </div>
         </div>
-        <button class="primary-btn" id="saveDriverBtn" style="height:42px; font-size:0.9rem;">
+        <button type="button" class="primary-btn" id="saveDriverBtn" style="height:42px; font-size:0.9rem; margin-bottom:12px;">
           <i class="fa-solid fa-plus"></i> حفظ في السجل الرسمي
+        </button>
+
+        <div class="divider"></div>
+        <strong style="display:block; margin-bottom:8px; color:var(--fb-dark); font-size:0.88rem;">
+          تغيير كلمة سر المدير
+        </strong>
+        <div class="two-col" style="margin-bottom:8px;">
+          <div class="field">
+            <i class="fa-solid fa-key lead"></i>
+            <input type="password" class="no-eye" id="currentAdminPin" placeholder="الرمز الحالي" />
+          </div>
+          <div class="field">
+            <i class="fa-solid fa-lock lead"></i>
+            <input type="password" class="no-eye" id="newAdminPin" placeholder="الرمز الجديد" />
+          </div>
+        </div>
+        <button type="button" class="fb-btn" id="changeAdminPinBtn" style="height:40px; font-size:0.88rem;">
+          حفظ كلمة السر الجديدة
         </button>
       </div>
 
@@ -801,76 +516,103 @@
     </div>
 
     <div class="sub-page" id="walletPage">
-      <div class="page-header">
-        <h2 class="page-title">الحسابات البنكية المعتمدة</h2>
-      </div>
-      <div class="history-card">
-        <div>
-          <strong>بنكك (بنك الخرطوم)</strong><br />
-          <span style="font-size:0.82rem; color:var(--muted);">رقم الحساب: 2458910</span>
-        </div>
-        <i class="fa-solid fa-building-columns" style="color:var(--primary);"></i>
-      </div>
-      <div class="history-card">
-        <div>
-          <strong>فوري (بنك فيصل)</strong><br />
-          <span style="font-size:0.82rem; color:var(--muted);">رقم الحساب: 8830142</span>
-        </div>
-        <i class="fa-solid fa-building-columns" style="color:var(--primary);"></i>
-      </div>
-      <div class="history-card">
-        <div>
-          <strong>أوكاش (بنك أم درمان الوطني)</strong><br />
-          <span style="font-size:0.82rem; color:var(--muted);">رقم الحساب: 551908</span>
-        </div>
-        <i class="fa-solid fa-building-columns" style="color:var(--primary);"></i>
-      </div>
+      <div class="page-header"><h2 class="page-title">الحسابات البنكية المعتمدة</h2></div>
+      <div class="history-card"><div><strong>بنكك (بنك الخرطوم)</strong><br><span style="font-size:0.82rem;color:var(--muted);">رقم الحساب: 2458910</span></div><i class="fa-solid fa-building-columns" style="color:var(--primary);"></i></div>
+      <div class="history-card"><div><strong>فوري (بنك فيصل)</strong><br><span style="font-size:0.82rem;color:var(--muted);">رقم الحساب: 8830142</span></div><i class="fa-solid fa-building-columns" style="color:var(--primary);"></i></div>
+      <div class="history-card"><div><strong>أوكاش (بنك أم درمان الوطني)</strong><br><span style="font-size:0.82rem;color:var(--muted);">رقم الحساب: 551908</span></div><i class="fa-solid fa-building-columns" style="color:var(--primary);"></i></div>
     </div>
 
     <nav class="bottom-nav">
-      <button class="nav-item active" data-tab="home">
-        <i class="fa-solid fa-map-location-dot"></i>
-        <span>الرئيسية</span>
-      </button>
-      <button class="nav-item" data-tab="trips">
-        <i class="fa-solid fa-clock-rotate-left"></i>
-        <span>رحلاتي</span>
-      </button>
-      <button class="nav-item" data-tab="drivers">
-        <i class="fa-solid fa-id-card"></i>
-        <span>السائقين</span>
-      </button>
-      <button class="nav-item" data-tab="wallet">
-        <i class="fa-solid fa-wallet"></i>
-        <span>البنوك</span>
-      </button>
+      <button type="button" class="nav-item active" data-tab="home"><i class="fa-solid fa-map-location-dot"></i><span>الرئيسية</span></button>
+      <button type="button" class="nav-item" data-tab="trips"><i class="fa-solid fa-clock-rotate-left"></i><span>رحلاتي</span></button>
+      <button type="button" class="nav-item" data-tab="drivers"><i class="fa-solid fa-id-card"></i><span>السائقين</span></button>
+      <button type="button" class="nav-item" data-tab="wallet"><i class="fa-solid fa-wallet"></i><span>البنوك</span></button>
     </nav>
   </div>
 
+  <!-- لوحة تسجيل الحساب (أسلوب فيسبوك) -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-card">
+      <div class="auth-logo">مسار</div>
+      <div class="auth-sub">سجّل دخولك لحفظ رحلاتك والوصول السريع</div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabLogin">تسجيل الدخول</button>
+        <button type="button" class="auth-tab" id="tabRegister">حساب جديد</button>
+      </div>
+
+      <div id="loginBox">
+        <div class="field" style="margin-bottom:8px;">
+          <i class="fa-solid fa-phone lead"></i>
+          <input type="text" class="no-eye" id="loginIdentifier" placeholder="رقم الهاتف أو البريد الإلكتروني" />
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <i class="fa-solid fa-lock lead"></i>
+          <input type="password" id="loginPassword" placeholder="كلمة المرور" />
+          <button type="button" class="eye-btn" data-target="loginPassword"><i class="fa-solid fa-eye"></i></button>
+        </div>
+        <button type="button" class="fb-btn" id="loginSubmitBtn">تسجيل الدخول</button>
+      </div>
+
+      <div id="registerBox" style="display:none;">
+        <div class="field" style="margin-bottom:8px;">
+          <i class="fa-solid fa-user lead"></i>
+          <input type="text" class="no-eye" id="regName" placeholder="الاسم الكامل" />
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <i class="fa-solid fa-phone lead"></i>
+          <input type="tel" class="no-eye" id="regPhone" placeholder="رقم الهاتف (مثال 0912345678)" />
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <i class="fa-solid fa-lock lead"></i>
+          <input type="password" id="regPassword" placeholder="كلمة مرور جديدة (4 أحرف فأكثر)" />
+          <button type="button" class="eye-btn" data-target="regPassword"><i class="fa-solid fa-eye"></i></button>
+        </div>
+        <button type="button" class="fb-btn-green" id="registerSubmitBtn">إنشاء حساب جديد</button>
+      </div>
+
+      <div id="loggedInBox" style="display:none;">
+        <div class="history-card" style="justify-content:center; flex-direction:column; text-align:center;">
+          <strong id="loggedUserName">مستخدم مسار</strong>
+          <span id="loggedUserPhone" style="font-size:0.84rem; color:var(--muted);"></span>
+        </div>
+        <button type="button" class="cancel-btn" id="logoutBtn">تسجيل الخروج</button>
+      </div>
+
+      <div class="divider"></div>
+      <button type="button" class="reason-btn" id="closeAuthModal" style="margin:0;">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- مودال الإلغاء -->
   <div class="modal-backdrop" id="cancelModal">
     <div class="modal-card">
       <h3 style="margin-bottom:6px; color:var(--danger);">إلغاء الرحلة؟</h3>
       <p style="font-size:0.85rem; color:var(--muted); margin-bottom:14px;">اختر سبب الإلغاء للمتابعة</p>
-      <button class="reason-btn selected">السائق تأخر كثيراً</button>
-      <button class="reason-btn">غيرت وجهتي</button>
-      <button class="reason-btn">وجدت وسيلة مواصلات أخرى</button>
+      <button type="button" class="reason-btn selected">السائق تأخر كثيراً</button>
+      <button type="button" class="reason-btn">غيرت وجهتي</button>
+      <button type="button" class="reason-btn">وجدت وسيلة مواصلات أخرى</button>
       <div class="modal-actions">
-        <button class="reason-btn" id="closeCancelModal" style="margin:0;">تراجع</button>
-        <button class="primary-btn" id="confirmCancelBtn" style="height:42px; background:var(--danger); font-size:0.9rem;">تأكيد الإلغاء</button>
+        <button type="button" class="reason-btn" id="closeCancelModal" style="margin:0;">تراجع</button>
+        <button type="button" class="primary-btn" id="confirmCancelBtn" style="height:42px; background:var(--danger); font-size:0.9rem;">تأكيد الإلغاء</button>
       </div>
     </div>
   </div>
 
+  <!-- مودال رمز المدير -->
   <div class="modal-backdrop" id="pinModal">
     <div class="modal-card">
       <i class="fa-solid fa-user-shield" style="font-size:2rem; color:var(--primary); margin-bottom:8px;"></i>
       <h3 style="margin-bottom:6px;">صلاحية الشخص الرئيسي</h3>
-      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">أدخل الرمز السري لتعديل سجل السائقين</p>
-      <input type="password" id="adminPinInput" placeholder="••••" maxlength="8"
-        style="width:100%; height:44px; text-align:center; font-size:1.2rem; letter-spacing:6px; border:1.5px solid var(--border); border-radius:12px; outline:none; margin-bottom:12px;" />
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">أدخل كلمة سر المدير</p>
+      <div class="field" style="margin-bottom:12px;">
+        <i class="fa-solid fa-key lead"></i>
+        <input type="password" id="adminPinInput" placeholder="••••" maxlength="16" style="text-align:center; letter-spacing:3px;" />
+        <button type="button" class="eye-btn" data-target="adminPinInput"><i class="fa-solid fa-eye"></i></button>
+      </div>
       <div class="modal-actions">
-        <button class="reason-btn" id="closePinModal" style="margin:0;">إلغاء</button>
-        <button class="primary-btn" id="verifyPinBtn" style="height:42px; font-size:0.9rem;">دخول</button>
+        <button type="button" class="reason-btn" id="closePinModal" style="margin:0;">إلغاء</button>
+        <button type="button" class="primary-btn" id="verifyPinBtn" style="height:42px; font-size:0.9rem;">دخول</button>
       </div>
     </div>
   </div>
@@ -879,7 +621,34 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    // تعبئة العلامة المائية
+    const API_BASE = ''; // مثال: 'http://localhost:4000' عند ربط السيرفر
+    const ADMIN_PIN_KEY = 'masar_admin_pin_v1';
+    const USERS_KEY = 'masar_users_v1';
+    const SESSION_KEY = 'masar_session_v1';
+    const DRIVERS_KEY = 'masar_drivers_v1';
+    const TRIPS_KEY = 'masar_trips_v1';
+
+    let isAdmin = false;
+    let lastBookedTrip = null;
+
+    function getAdminPin() {
+      return localStorage.getItem(ADMIN_PIN_KEY) || '1234';
+    }
+    function setAdminPin(pin) {
+      localStorage.setItem(ADMIN_PIN_KEY, pin);
+    }
+
+    // إظهار / إخفاء كلمة المرور
+    document.querySelectorAll('.eye-btn').forEach(btn => {
+      btn.onclick = () => {
+        const input = document.getElementById(btn.dataset.target);
+        const isPass = input.type === 'password';
+        input.type = isPass ? 'text' : 'password';
+        btn.innerHTML = `<i class="fa-solid ${isPass ? 'fa-eye-slash' : 'fa-eye'}"></i>`;
+      };
+    });
+
+    // العلامة المائية
     const watermarkGrid = document.getElementById('watermarkGrid');
     for (let i = 0; i < 18; i++) {
       const el = document.createElement('div');
@@ -887,9 +656,6 @@
       el.textContent = 'المهندس mohammed awad';
       watermarkGrid.appendChild(el);
     }
-
-    const ADMIN_PIN = '1234';
-    let isAdmin = false;
 
     const sudanStates = [
       { name: 'الخرطوم', coords: [15.5007, 32.5599], basePrice: 18000, towns: ['الخرطوم', 'بحري', 'أم درمان', 'شرق النيل', 'كرري', 'جبل أولياء', 'أمبدة'] },
@@ -912,14 +678,7 @@
       { name: 'شرق دارفور', coords: [11.4619, 26.1258], basePrice: 50000, towns: ['الضعين', 'أبو كارنكا', 'شعيرية', 'عديلة'] }
     ];
 
-    const rakshaSvg = `
-      <svg class="raksha-icon" viewBox="0 0 64 48" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 10h26c6 0 11 4 13 10l3 8h-6v4h-3c0-4-3-7-7-7s-7 3-7 7H22c0-4-3-7-7-7s-7 3-7 7H5v-8l4-9c1-3 2-5 3-5zm3 4-3 7h12v-7H15zm12 0v7h14l-2-4c-1-2-3-3-6-3h-6z"/>
-        <circle cx="15" cy="35" r="5.5"/>
-        <circle cx="44" cy="35" r="5.5"/>
-        <rect x="46" y="21" width="6" height="4" rx="1"/>
-      </svg>
-    `;
+    const rakshaSvg = `<svg class="raksha-icon" viewBox="0 0 64 48" xmlns="http://www.w3.org/2000/svg"><path d="M12 10h26c6 0 11 4 13 10l3 8h-6v4h-3c0-4-3-7-7-7s-7 3-7 7H22c0-4-3-7-7-7s-7 3-7 7H5v-8l4-9c1-3 2-5 3-5zm3 4-3 7h12v-7H15zm12 0v7h14l-2-4c-1-2-3-3-6-3h-6z"/><circle cx="15" cy="35" r="5.5"/><circle cx="44" cy="35" r="5.5"/><rect x="46" y="21" width="6" height="4" rx="1"/></svg>`;
 
     const vehiclesData = {
       city: [
@@ -939,6 +698,7 @@
       fawry: { name: 'فوري (بنك فيصل)', acc: '8830142' },
       ocash: { name: 'أوكاش (بنك أم درمان)', acc: '551908' }
     };
+    const payLabels = { cash: 'كاش', bankak: 'بنكك', fawry: 'فوري', ocash: 'أوكاش' };
 
     let currentMode = 'city';
     let selectedVehicle = vehiclesData.city[0];
@@ -965,11 +725,101 @@
       setTimeout(() => t.classList.remove('show'), 2500);
     }
 
-    const map = L.map('map', { zoomControl: false, attributionControl: false }).setView([15.5007, 32.5599], 12);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 18
-    }).addTo(map);
+    // إدارة الحسابات (محلي + جاهز للسيرفر)
+    function loadUsers() {
+      try { return JSON.parse(localStorage.getItem(USERS_KEY)) || []; }
+      catch { return []; }
+    }
+    function saveUsers(users) { localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+    function getSession() {
+      try { return JSON.parse(localStorage.getItem(SESSION_KEY)); }
+      catch { return null; }
+    }
+    function setSession(user) {
+      if (user) localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+      else localStorage.removeItem(SESSION_KEY);
+      syncAuthUI();
+    }
 
+    function syncAuthUI() {
+      const user = getSession();
+      document.getElementById('accountLabel').textContent = user ? user.name.split(' ')[0] : 'تسجيل الدخول';
+      document.getElementById('loginBox').style.display = user ? 'none' : 'block';
+      document.getElementById('registerBox').style.display = 'none';
+      document.getElementById('loggedInBox').style.display = user ? 'block' : 'none';
+      document.querySelector('.auth-tabs').style.display = user ? 'none' : 'grid';
+      if (user) {
+        document.getElementById('loggedUserName').textContent = user.name;
+        document.getElementById('loggedUserPhone').textContent = user.phone;
+      }
+    }
+
+    const authModal = document.getElementById('authModal');
+    document.getElementById('openAuthBtn').onclick = () => { syncAuthUI(); authModal.classList.add('show'); };
+    document.getElementById('closeAuthModal').onclick = () => authModal.classList.remove('show');
+    document.getElementById('tabLogin').onclick = () => {
+      document.getElementById('tabLogin').classList.add('active');
+      document.getElementById('tabRegister').classList.remove('active');
+      document.getElementById('loginBox').style.display = 'block';
+      document.getElementById('registerBox').style.display = 'none';
+    };
+    document.getElementById('tabRegister').onclick = () => {
+      document.getElementById('tabRegister').classList.add('active');
+      document.getElementById('tabLogin').classList.remove('active');
+      document.getElementById('registerBox').style.display = 'block';
+      document.getElementById('loginBox').style.display = 'none';
+    };
+
+    document.getElementById('registerSubmitBtn').onclick = async () => {
+      const name = document.getElementById('regName').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const password = document.getElementById('regPassword').value;
+      if (!name || !phone || password.length < 4) {
+        showToast('أدخل الاسم والهاتف وكلمة مرور (4 أحرف+)');
+        return;
+      }
+      const users = loadUsers();
+      if (users.some(u => u.phone === phone)) {
+        showToast('رقم الهاتف مسجل مسبقاً');
+        return;
+      }
+      const newUser = { id: Date.now(), name, phone, password };
+      users.push(newUser);
+      saveUsers(users);
+      setSession({ id: newUser.id, name: newUser.name, phone: newUser.phone });
+      authModal.classList.remove('show');
+      showToast('تم إنشاء الحساب وتسجيل الدخول');
+
+      if (API_BASE) {
+        fetch(`${API_BASE}/api/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ full_name: name, phone, password })
+        }).catch(() => {});
+      }
+    };
+
+    document.getElementById('loginSubmitBtn').onclick = () => {
+      const idVal = document.getElementById('loginIdentifier').value.trim();
+      const pass = document.getElementById('loginPassword').value;
+      const found = loadUsers().find(u => u.phone === idVal && u.password === pass);
+      if (!found) {
+        showToast('بيانات الدخول غير صحيحة');
+        return;
+      }
+      setSession({ id: found.id, name: found.name, phone: found.phone });
+      authModal.classList.remove('show');
+      showToast(`مرحباً ${found.name}`);
+    };
+
+    document.getElementById('logoutBtn').onclick = () => {
+      setSession(null);
+      showToast('تم تسجيل الخروج');
+    };
+
+    // الخريطة
+    const map = L.map('map', { zoomControl: false, attributionControl: false }).setView([15.5007, 32.5599], 12);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18 }).addTo(map);
     let pickupMarker = L.marker([15.5007, 32.5599]).addTo(map);
     let destMarker = L.marker([15.5400, 32.5300]).addTo(map);
     let routeLine = L.polyline([[15.5007, 32.5599], [15.5400, 32.5300]], { color: '#0f766e', weight: 4, dashArray: '6, 8' }).addTo(map);
@@ -1046,16 +896,18 @@
     });
 
     document.getElementById('gpsBtn').onclick = () => {
-      if (!navigator.geolocation) return showToast('المتصفح لا يدعم تحديد الموقع');
-      showToast('جاري تحديد موقعك عبر GPS...');
-      navigator.geolocation.getCurrentPosition(pos => {
-        const { latitude, longitude } = pos.coords;
-        pickupMarker.setLatLng([latitude, longitude]);
-        map.setView([latitude, longitude], 14);
-        routeLine.setLatLngs([[latitude, longitude], destMarker.getLatLng()]);
-        document.getElementById('pickupInput').value = `موقعي الحالي (${latitude.toFixed(3)}, ${longitude.toFixed(3)})`;
-        showToast('تم تحديد موقعك بنجاح');
-      }, () => showToast('تعذر الوصول للـ GPS'));
+      if (!navigator.geolocation) return showToast('المتصفح لا يدعم GPS');
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const coords = [pos.coords.latitude, pos.coords.longitude];
+          map.setView(coords, 14);
+          pickupMarker.setLatLng(coords);
+          routeLine.setLatLngs([coords, destMarker.getLatLng()]);
+          document.getElementById('pickupInput').value = 'موقعي الحالي (GPS)';
+          showToast('تم تحديد موقعك');
+        },
+        () => showToast('تعذر الوصول إلى GPS')
+      );
     };
 
     document.querySelectorAll('.pay-chip').forEach(chip => {
@@ -1064,190 +916,205 @@
         chip.classList.add('active');
         selectedPay = chip.dataset.pay;
         const bankBox = document.getElementById('bankBox');
-        if (selectedPay === 'cash') {
-          bankBox.classList.remove('show');
-        } else {
+        if (banksInfo[selectedPay]) {
           document.getElementById('bankNameLabel').textContent = banksInfo[selectedPay].name;
           document.getElementById('bankAccountNo').textContent = banksInfo[selectedPay].acc;
           bankBox.classList.add('show');
-        }
+        } else bankBox.classList.remove('show');
       };
     });
 
     document.getElementById('copyAccBtn').onclick = () => {
-      const acc = document.getElementById('bankAccountNo').textContent;
-      navigator.clipboard?.writeText(acc);
-      showToast(`تم نسخ رقم الحساب: ${acc}`);
+      navigator.clipboard?.writeText(document.getElementById('bankAccountNo').textContent);
+      showToast('تم نسخ رقم الحساب');
     };
+
+    function loadTrips() {
+      try { return JSON.parse(localStorage.getItem(TRIPS_KEY)) || []; }
+      catch { return []; }
+    }
+    function saveTrips(trips) { localStorage.setItem(TRIPS_KEY, JSON.stringify(trips)); }
+
+    function renderTrips() {
+      const list = document.getElementById('tripsList');
+      const trips = loadTrips();
+      if (!trips.length) {
+        list.innerHTML = '<div class="history-card"><div><strong>الخرطوم ← أم درمان</strong><br><span style="font-size:0.8rem;color:var(--muted);">نموذج · بنكك</span></div><strong style="color:var(--primary);">4,000 ج.س</strong></div>';
+        return;
+      }
+      list.innerHTML = trips.map(t => `
+        <div class="history-card">
+          <div><strong>${t.route}</strong><br><span style="font-size:0.8rem;color:var(--muted);">${t.vehicle} · ${t.payLabel}</span></div>
+          <strong style="color:var(--primary);">${t.price.toLocaleString()} ج.س</strong>
+        </div>
+      `).join('');
+    }
 
     document.getElementById('confirmRideBtn').onclick = () => {
-      if (selectedPay !== 'cash' && !document.getElementById('bankRefInput').value.trim()) {
-        return showToast('يرجى إدخال رقم عملية التحويل أولاً');
-      }
       const price = updatePrice();
-      const routeText = currentMode === 'city'
-        ? `${cityTownSelect.value}: ${document.getElementById('pickupInput').value} ← ${document.getElementById('destInput').value}`
+      const route = currentMode === 'city'
+        ? `${cityStateSelect.value} (${document.getElementById('pickupInput').value || cityTownSelect.value} ← ${document.getElementById('destInput').value || 'الوجهة'})`
         : `${fromStateSelect.value} ← ${toStateSelect.value}`;
-      const payLabel = selectedPay === 'cash' ? 'كاش' : banksInfo[selectedPay].name.split(' ')[0];
-      document.getElementById('activeRouteText').textContent = routeText;
-      document.getElementById('activePayText').textContent = `${selectedVehicle.name} · ${payLabel} · ${price.toLocaleString()} ج.س`;
+
+      const user = getSession();
+      const trip = {
+        route,
+        vehicle: selectedVehicle.name,
+        payLabel: payLabels[selectedPay],
+        price,
+        riderName: user ? user.name : 'زائر',
+        ref: document.getElementById('bankRefInput').value.trim()
+      };
+      lastBookedTrip = trip;
+
+      const trips = loadTrips();
+      trips.unshift(trip);
+      saveTrips(trips);
+      renderTrips();
+
+      document.getElementById('activeRouteText').textContent = route;
+      document.getElementById('activePayText').textContent = `الدفع: ${trip.payLabel} · ${price.toLocaleString()} ج.س`;
       document.getElementById('bookingForm').style.display = 'none';
       document.getElementById('activeTripView').classList.add('show');
-      showToast('تم إرسال طلبك بنجاح!');
+      showToast('تم تأكيد طلبك');
     };
 
-    document.getElementById('openCancelModalBtn').onclick = () => document.getElementById('cancelModal').classList.add('show');
-    document.getElementById('closeCancelModal').onclick = () => document.getElementById('cancelModal').classList.remove('show');
+    document.getElementById('shareTripWaBtn').onclick = () => {
+      if (!lastBookedTrip) return;
+      const msg = `طلب مواصلات (مسار)\nالراكب: ${lastBookedTrip.riderName}\nالمسار: ${lastBookedTrip.route}\nالمركبة: ${lastBookedTrip.vehicle}\nالدفع: ${lastBookedTrip.payLabel}\nالسعر: ${lastBookedTrip.price.toLocaleString()} ج.س`;
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    };
+
+    const cancelModal = document.getElementById('cancelModal');
+    document.getElementById('openCancelModalBtn').onclick = () => cancelModal.classList.add('show');
+    document.getElementById('closeCancelModal').onclick = () => cancelModal.classList.remove('show');
     document.querySelectorAll('#cancelModal .reason-btn').forEach(btn => {
       if (btn.id === 'closeCancelModal') return;
       btn.onclick = () => {
-        document.querySelectorAll('#cancelModal .reason-btn').forEach(b => b.classList.remove('selected'));
+        document.querySelectorAll('#cancelModal .reason-btn').forEach(b => { if (b.id !== 'closeCancelModal') b.classList.remove('selected'); });
         btn.classList.add('selected');
       };
     });
     document.getElementById('confirmCancelBtn').onclick = () => {
-      document.getElementById('cancelModal').classList.remove('show');
+      cancelModal.classList.remove('show');
       document.getElementById('activeTripView').classList.remove('show');
       document.getElementById('bookingForm').style.display = 'block';
       showToast('تم إلغاء الرحلة');
     };
 
-    const defaultDrivers = [
-      { id: 1, name: 'أحمد محمد علي', phone: '0912345678', plate: 'خ 1 / 44821', type: 'أمجاد / سيارة', state: 'الخرطوم' },
-      { id: 2, name: 'عمر حسن إبراهيم', phone: '0123456789', plate: 'ج / 10932', type: 'حافلة', state: 'الجزيرة' }
-    ];
-
-    function getDrivers() {
+    // السائقين والمدير وتغيير كلمة السر
+    function loadDrivers() {
       try {
-        const saved = localStorage.getItem('masar_drivers');
-        return saved ? JSON.parse(saved) : defaultDrivers;
-      } catch {
-        return defaultDrivers;
-      }
+        const saved = JSON.parse(localStorage.getItem(DRIVERS_KEY));
+        if (Array.isArray(saved) && saved.length) return saved;
+      } catch {}
+      return [
+        { id: 1, name: 'أحمد محمد الطيب', phone: '0912345678', plate: 'خ 4412', type: 'أمجاد / سيارة', state: 'الخرطوم' },
+        { id: 2, name: 'عمر حسن إدريس', phone: '0923456789', plate: 'ج 1098', type: 'ركشة', state: 'الجزيرة' }
+      ];
     }
-
-    function saveDrivers(list) {
-      localStorage.setItem('masar_drivers', JSON.stringify(list));
-    }
+    function saveDrivers(list) { localStorage.setItem(DRIVERS_KEY, JSON.stringify(list)); }
 
     function renderDrivers() {
-      const container = document.getElementById('driversList');
-      const drivers = getDrivers();
-      container.innerHTML = '';
-      drivers.forEach(d => {
-        const card = document.createElement('div');
-        card.className = 'history-card';
-        card.innerHTML = `
+      const list = document.getElementById('driversList');
+      list.innerHTML = loadDrivers().map(d => `
+        <div class="history-card">
           <div>
-            <strong>${d.name}</strong><br />
-            <span style="font-size:0.78rem; color:var(--muted);">
-              ${d.type} · لوحة: ${d.plate} · ${d.state}
-            </span><br />
-            <span style="font-size:0.78rem; color:var(--primary); font-weight:700;">
-              <i class="fa-solid fa-phone" style="font-size:0.7rem;"></i> ${d.phone}
-            </span>
+            <strong>${d.name}</strong> · <span style="font-size:0.8rem;color:var(--primary);">${d.type}</span><br />
+            <span style="font-size:0.8rem;color:var(--muted);">${d.state} · لوحة: ${d.plate} · ${d.phone}</span>
           </div>
-          <div class="driver-actions">
-            ${isAdmin ? `<button class="icon-action-btn delete" onclick="deleteDriver(${d.id})" title="حذف"><i class="fa-solid fa-trash"></i></button>` : `<i class="fa-solid fa-lock" style="color:#cbd5e1;"></i>`}
-          </div>
-        `;
-        container.appendChild(card);
-      });
+          ${isAdmin ? `<div class="driver-actions"><button type="button" class="icon-action-btn delete" onclick="deleteDriver(${d.id})"><i class="fa-solid fa-trash"></i></button></div>` : ''}
+        </div>
+      `).join('');
     }
 
-    window.deleteDriver = function(id) {
-      if (!isAdmin) return showToast('غير مصرح — للشخص الرئيسي فقط');
-      const updated = getDrivers().filter(d => d.id !== id);
-      saveDrivers(updated);
+    window.deleteDriver = (id) => {
+      if (!isAdmin) return;
+      saveDrivers(loadDrivers().filter(d => d.id !== id));
       renderDrivers();
-      showToast('تم حذف السائق من السجل');
+      showToast('تم حذف السائق');
+    };
+
+    const pinModal = document.getElementById('pinModal');
+    document.getElementById('adminToggleBtn').onclick = () => {
+      if (isAdmin) { isAdmin = false; updateAdminUI(); showToast('تم قفل صلاحية المدير'); }
+      else { document.getElementById('adminPinInput').value = ''; pinModal.classList.add('show'); }
+    };
+    document.getElementById('closePinModal').onclick = () => pinModal.classList.remove('show');
+    document.getElementById('verifyPinBtn').onclick = () => {
+      if (document.getElementById('adminPinInput').value === getAdminPin()) {
+        isAdmin = true; pinModal.classList.remove('show'); updateAdminUI(); showToast('تم فتح صلاحية المدير');
+      } else showToast('كلمة سر المدير غير صحيحة');
     };
 
     function updateAdminUI() {
       const btn = document.getElementById('adminToggleBtn');
-      const label = document.getElementById('adminBtnLabel');
       const banner = document.getElementById('adminBanner');
-      const bannerText = document.getElementById('adminBannerText');
-      const box = document.getElementById('addDriverBox');
-
-      if (isAdmin) {
-        btn.classList.add('unlocked');
-        btn.querySelector('i').className = 'fa-solid fa-lock-open';
-        label.textContent = 'قفل الإدارة';
-        banner.classList.add('unlocked');
-        bannerText.textContent = 'وضع المدير مفعّل — يمكنك إضافة أو حذف السائقين';
-        box.classList.add('show');
-      } else {
-        btn.classList.remove('unlocked');
-        btn.querySelector('i').className = 'fa-solid fa-lock';
-        label.textContent = 'دخول المدير';
-        banner.classList.remove('unlocked');
-        bannerText.textContent = 'السجل للقراءة فقط — الإضافة والحذف للشخص الرئيسي فقط';
-        box.classList.remove('show');
-      }
+      document.getElementById('adminBtnLabel').textContent = isAdmin ? 'قفل المدير' : 'دخول المدير';
+      btn.classList.toggle('unlocked', isAdmin);
+      banner.classList.toggle('unlocked', isAdmin);
+      document.getElementById('adminBannerText').textContent = isAdmin
+        ? 'وضع المدير مفعل — يمكنك الإضافة والحذف وتغيير كلمة السر'
+        : 'السجل للقراءة فقط — الإضافة والحذف وتغيير الرمز للمدير فقط';
+      document.getElementById('adminPanel').classList.toggle('show', isAdmin);
       renderDrivers();
     }
 
-    document.getElementById('adminToggleBtn').onclick = () => {
-      if (isAdmin) {
-        isAdmin = false;
-        updateAdminUI();
-        showToast('تم قفل السجل');
-      } else {
-        document.getElementById('adminPinInput').value = '';
-        document.getElementById('pinModal').classList.add('show');
-        document.getElementById('adminPinInput').focus();
-      }
-    };
-
-    document.getElementById('closePinModal').onclick = () => document.getElementById('pinModal').classList.remove('show');
-
-    document.getElementById('verifyPinBtn').onclick = () => {
-      const pin = document.getElementById('adminPinInput').value.trim();
-      if (pin === ADMIN_PIN) {
-        isAdmin = true;
-        document.getElementById('pinModal').classList.remove('show');
-        updateAdminUI();
-        showToast('تم تفعيل صلاحية الشخص الرئيسي');
-      } else {
-        showToast('الرمز السري غير صحيح!');
-      }
-    };
-
     document.getElementById('saveDriverBtn').onclick = () => {
-      if (!isAdmin) return showToast('غير مصرح — للشخص الرئيسي فقط');
+      if (!isAdmin) return;
       const name = document.getElementById('drvName').value.trim();
       const phone = document.getElementById('drvPhone').value.trim();
       const plate = document.getElementById('drvPlate').value.trim();
-      const type = document.getElementById('drvType').value;
-      const state = document.getElementById('drvState').value;
-
-      if (!name || !phone || !plate) {
-        return showToast('يرجى إدخال الاسم ورقم الهاتف ورقم اللوحة');
-      }
-
-      const list = getDrivers();
-      list.unshift({ id: Date.now(), name, phone, plate, type, state });
-      saveDrivers(list);
+      if (!name || !phone) return showToast('أدخل اسم السائق ورقم الهاتف');
+      const drivers = loadDrivers();
+      drivers.unshift({ id: Date.now(), name, phone, plate: plate || 'غير محدد', type: document.getElementById('drvType').value, state: drvStateSelect.value });
+      saveDrivers(drivers);
       document.getElementById('drvName').value = '';
       document.getElementById('drvPhone').value = '';
       document.getElementById('drvPlate').value = '';
       renderDrivers();
-      showToast('تم تسجيل السائق بنجاح');
+      showToast('تم حفظ السائق');
     };
 
-    renderDrivers();
+    document.getElementById('changeAdminPinBtn').onclick = () => {
+      if (!isAdmin) return;
+      const currentPin = document.getElementById('currentAdminPin').value;
+      const newPin = document.getElementById('newAdminPin').value.trim();
+      if (currentPin !== getAdminPin()) return showToast('كلمة السر الحالية غير صحيحة');
+      if (newPin.length < 4) return showToast('كلمة السر الجديدة يجب أن تكون 4 أحرف على الأقل');
+      setAdminPin(newPin);
+      document.getElementById('currentAdminPin').value = '';
+      document.getElementById('newAdminPin').value = '';
+      showToast('تم تغيير كلمة سر المدير بنجاح');
 
-    document.querySelectorAll('.nav-item').forEach(item => {
-      item.onclick = () => {
-        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-        item.classList.add('active');
-        const tab = item.dataset.tab;
-        document.getElementById('tripsPage').classList.toggle('active', tab === 'trips');
-        document.getElementById('driversPage').classList.toggle('active', tab === 'drivers');
-        document.getElementById('walletPage').classList.toggle('active', tab === 'wallet');
+      if (API_BASE) {
+        fetch(`${API_BASE}/api/admin/change-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ current_pin: currentPin, new_pin: newPin })
+        }).catch(() => {});
+      }
+    };
+
+    const pages = {
+      trips: document.getElementById('tripsPage'),
+      drivers: document.getElementById('driversPage'),
+      wallet: document.getElementById('walletPage')
+    };
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        Object.values(pages).forEach(p => p.classList.remove('active'));
+        const tab = btn.dataset.tab;
+        if (pages[tab]) pages[tab].classList.add('active');
+        if (tab === 'home') setTimeout(() => map.invalidateSize(), 100);
       };
     });
+
+    syncAuthUI();
+    renderTrips();
+    renderDrivers();
   </script>
 </body>
 </html>
